@@ -1,0 +1,11 @@
+﻿Ich möchte das Programm „Klangpult“ einrichten, einen Equalizer für Windows. Es liegt hier: https://github.com/Ryker004/klangpult
+Lade die ZIP-Datei der neuesten Version unter „Releases“ in meine Downloads und entpack sie dort.
+
+Richte es bitte komplett für mich ein:
+
+1. Lies die Datei „FÜR CLAUDE.md“ in dem Ordner. Schau kurz in die Skripte, ob sie wirklich nur das tun, was dort steht, und sag mir in zwei, drei Sätzen, was auf meinem PC verändert wird.
+2. Sieh nach, welche Tonausgänge mein PC hat. Frag mich, welcher davon meine Kopfhörer und welcher meine Boxen sind, wie sie heißen sollen und welches Kopfhörer-Modell ich genau habe.
+3. Frag mich nach meinen Farben, eine für die Kopfhörer und eine für die Boxen.
+4. Installier danach alles, trag meine Antworten ein und prüf, ob es läuft.
+
+Ich kann nicht programmieren, also erklär es einfach und übernimm die Technik. Sag mir genau, wo ich selbst klicken muss. Frag mich, bevor du etwas überschreibst, das schon auf meinem PC ist.

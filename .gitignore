@@ -1,0 +1,6 @@
+/programm/*.exe
+/programm/*.dll
+/programm/engine/
+/programm/trenner/
+/wunsch.json
+daten/

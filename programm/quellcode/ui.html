@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klangpult</title>
+<style>
+@property --grund{syntax:'<color>';inherits:true;initial-value:#071124}
+@property --hell{syntax:'<color>';inherits:true;initial-value:#12305f}
+@property --flaeche{syntax:'<color>';inherits:true;initial-value:#0f2042}
+@property --flaeche2{syntax:'<color>';inherits:true;initial-value:#1a3769}
+@property --licht{syntax:'<color>';inherits:true;initial-value:#6aaeff}
+@property --licht2{syntax:'<color>';inherits:true;initial-value:#c3e0ff}
+@property --matt{syntax:'<color>';inherits:true;initial-value:#98aed1}
+body{--grund:#071124;--hell:#12305f;--flaeche:#0f2042;--flaeche2:#1a3769;--licht:#6aaeff;--licht2:#c3e0ff;--matt:#98aed1;--linie:color-mix(in srgb,var(--licht) 16%,transparent);--schrift:#eef4ff;--warn:#ffb38a;
+  transition:--grund .6s,--hell .6s,--flaeche .6s,--flaeche2 .6s,--licht .6s,--licht2 .6s,--matt .6s}
+body[data-geraet=lautsprecher]{--grund:#04140f;--hell:#0c4030;--flaeche:#0a2a20;--flaeche2:#154735;--licht:#4fdc9c;--licht2:#c5f9e0;--matt:#92b8a8}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+html{background:#071124}
+body{background:radial-gradient(90% 75% at 60% 30%,var(--hell),transparent 75%),var(--grund);color:var(--schrift);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;color-scheme:dark;display:flex;flex-direction:column;overflow:hidden;user-select:none;cursor:default}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+:focus{outline:none} :focus-visible{outline:2px solid var(--licht2);outline-offset:3px;border-radius:8px}
+[hidden]{display:none!important}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.matt,.klein{color:var(--matt)} .klein{font-size:12.5px;line-height:1.4}
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 16px;border-radius:12px;background:var(--flaeche2);transition:background .15s,color .15s}
+.knopf:hover{background:color-mix(in srgb,var(--flaeche2) 75%,var(--licht))}
+.knopf.voll{background:var(--licht);color:var(--grund);font-weight:600} .knopf.voll:hover{background:var(--licht2)} .knopf:disabled{background:var(--flaeche);color:var(--matt);font-weight:400;pointer-events:none}
+#arbeit:not(.genau) .nurGenau{display:none}
+.rund{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;color:var(--matt)} .rund:hover{background:var(--flaeche2);color:var(--schrift)}
+.text{color:var(--matt);padding:4px 0} .text:hover{color:var(--schrift)}
+
+header{display:flex;align-items:center;gap:18px;padding:14px 24px 10px;flex:none}
+#geraete{display:flex;gap:6px;min-width:0}
+#geraete button{display:flex;align-items:center;gap:11px;padding:8px 18px 8px 13px;border-radius:14px;color:var(--matt);text-align:left;white-space:nowrap;transition:background .2s,color .2s}
+#geraete button .ico{width:24px;height:24px}
+#geraete button:hover{color:var(--schrift)}
+#geraete button[aria-selected=true]{background:color-mix(in srgb,var(--licht) 15%,transparent);color:var(--schrift)}
+#geraete button[aria-selected=true] .ico{color:var(--licht)}
+#geraete b{display:block;font-size:15.5px;font-weight:600;line-height:1.25} #geraete small{display:block;font-size:12px;color:var(--matt)}
+.rechts{margin-left:auto;display:flex;align-items:center;gap:20px}
+#lautFeld{display:flex;align-items:center;gap:10px;color:var(--matt)} #lautFeld input{width:120px} #lautFeld output{width:38px;text-align:right}
+#an{display:flex;align-items:center;gap:11px;font-weight:600}
+.kipp{position:relative;flex:none;width:46px;height:26px;border-radius:13px;background:var(--flaeche2);transition:background .2s}
+.kipp::after{content:"";position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--matt);transition:transform .2s,background .2s}
+[aria-checked=true]>.kipp{background:var(--licht)} [aria-checked=true]>.kipp::after{transform:translateX(20px);background:var(--grund)}
+
+#streifen{display:flex;align-items:center;gap:20px;margin:2px 24px 8px;padding:12px 18px;border-radius:14px;background:color-mix(in srgb,var(--licht) 14%,var(--grund))}
+#streifen p{flex:1;max-width:100ch}
+
+main{flex:1;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr)}
+#leiste{display:flex;flex-direction:column;min-height:0;padding:10px 0 20px 14px}
+#profile{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--flaeche2) transparent;flex:0 1 auto;display:flex;flex-direction:column;gap:2px}
+#profile button{display:flex;align-items:center;gap:8px;flex:none;width:100%;height:42px;padding:0 12px;border-radius:12px;text-align:left;font-size:15px;color:var(--matt);transition:background .15s,color .15s}
+#profile button:hover{color:var(--schrift);background:color-mix(in srgb,var(--licht) 7%,transparent)}
+#profile button[aria-pressed=true]{color:var(--schrift);font-weight:600;background:color-mix(in srgb,var(--licht) 15%,transparent)}
+#profile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#profile i{flex:none;width:5px;height:5px;border-radius:50%;background:var(--licht)}
+#profile svg{flex:none;margin-left:auto;width:52px;height:24px;fill:none;stroke:var(--matt);stroke-width:1.6;opacity:.55;stroke-linecap:round}
+#profile button[aria-pressed=true] svg{stroke:var(--licht);opacity:1}
+#neu{display:flex;align-items:center;gap:10px;margin:6px 0 0 9px;padding:9px 0;color:var(--matt);align-self:flex-start} #neu:hover{color:var(--schrift)}
+#finder{margin-top:auto;padding:13px 15px;border-radius:14px;text-align:left;background:var(--flaeche);transition:background .15s} #finder:hover{background:var(--flaeche2)}
+#finder b{display:flex;align-items:center;gap:9px;font-weight:600} #finder .ico{color:var(--licht)}
+
+#arbeit{display:flex;flex-direction:column;min-width:0;min-height:0;padding:6px 28px 18px 26px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--flaeche2) transparent}
+.titel{display:flex;align-items:center;gap:4px;min-height:58px;flex:none}
+.titel>div{min-width:0;margin-right:auto}
+#name{display:block;font:600 27px/1.25 "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-.01em;background:none;border:0;border-radius:8px;padding:0;field-sizing:content;min-width:4em;max-width:20ch;text-overflow:ellipsis}
+#name:not([readonly]):hover{background:var(--flaeche)} #name[readonly]{pointer-events:none}
+#unter{min-height:20px;color:var(--matt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .titel>button{flex:none;white-space:nowrap}
+.wahl{display:inline-flex;padding:3px;border-radius:13px;background:var(--flaeche);margin-left:10px}
+.wahl button{padding:6px 15px;border-radius:10px;color:var(--matt)} .wahl button:hover{color:var(--schrift)} .wahl button[aria-pressed=true]{background:var(--flaeche2);color:var(--schrift);font-weight:600}
+
+#trennung{display:flex;align-items:center;gap:22px;flex:none;margin:2px 0 12px} #trennung .wahl{margin:0;flex:none} #trennung .wahl button[aria-pressed=true]:not([data-wert=""]){background:var(--licht);color:var(--grund)} #trennung .wahl button:disabled{opacity:.45;pointer-events:none} #trennung p{flex:1;min-width:0}
+#restFeld{display:flex;align-items:center;gap:12px;flex:none;white-space:nowrap} #restFeld input{width:150px} #restFeld output{width:46px;color:var(--matt)}
+
+#feld{position:relative;flex:1 1 280px;min-height:200px}
+#feld canvas,#feld>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#feld .gitter{stroke:var(--linie);stroke-dasharray:1 7;stroke-linecap:round;stroke-width:1.5} #feld .null{stroke:color-mix(in srgb,var(--licht) 38%,transparent);stroke-width:1}
+#feld .bahn{stroke:var(--linie);stroke-width:2;stroke-linecap:round}
+#feld text{fill:var(--matt);font-size:12px}
+#kurve{fill:none;stroke:var(--licht2);stroke-width:2.5;stroke-linejoin:round} #schein{fill:none;stroke:var(--licht);stroke-width:11;opacity:.2;stroke-linejoin:round;stroke-linecap:round}
+#flaeche{fill:url(#verlauf)} #verlauf stop{stop-color:var(--licht)}
+#wirkt{fill:none;stroke:#fff;stroke-width:1.5;opacity:.75} #ausgleich{fill:none;stroke:var(--matt);stroke-width:1.5;stroke-dasharray:2 6;stroke-linecap:round}
+.spur{position:absolute;top:0;bottom:0;cursor:ns-resize;touch-action:none}
+.saeule{position:absolute;left:50%;width:4px;margin-left:-2px;border-radius:2px;background:var(--licht);opacity:.75}
+.kappe{position:absolute;left:50%;width:30px;height:16px;margin:-8px 0 0 -15px;border-radius:8px;background:var(--schrift);box-shadow:0 0 0 5px color-mix(in srgb,var(--licht) 22%,transparent),0 3px 12px #0008;transition:box-shadow .15s,transform .15s}
+.spur:hover .kappe,.spur.zieht .kappe,.spur:focus-visible .kappe{box-shadow:0 0 0 8px color-mix(in srgb,var(--licht) 38%,transparent),0 3px 14px #000a} .spur.zieht .kappe{transform:scale(1.08)}
+.spur:focus-visible{outline:none}
+.wert{position:absolute;left:50%;transform:translate(-50%,-46px);font-weight:600;line-height:1;background:var(--schrift);color:var(--grund);padding:6px 9px;border-radius:9px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:3}
+.spur:hover .wert,.spur.zieht .wert,.spur:focus-visible .wert{opacity:1}
+.genau .spur{pointer-events:none} .genau .kappe,.genau .saeule{opacity:.22}
+.knoten{position:absolute;width:32px;height:32px;margin:-16px;display:grid;place-items:center;cursor:grab;touch-action:none;z-index:2}
+.knoten::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--grund);border:3px solid var(--licht2);box-shadow:0 0 0 4px color-mix(in srgb,var(--licht) 25%,transparent)}
+.knoten[aria-pressed=true]::before{background:var(--licht2);box-shadow:0 0 0 8px color-mix(in srgb,var(--licht) 35%,transparent)} .knoten.aus::before{border-color:var(--matt);opacity:.6} .knoten:active{cursor:grabbing}
+.ausgeschaltet #feld,.ausgeschaltet #baender{opacity:.35;filter:saturate(.3)} #feld,#baender{transition:opacity .25s,filter .25s}
+#baender{position:relative;height:42px;flex:none}
+#baender div{position:absolute;top:5px;transform:translateX(-50%);text-align:center;line-height:1.3;white-space:nowrap} #baender b{display:block;font-weight:600;font-size:13px} #baender small{font-size:12px;color:var(--matt)}
+#erklaerung{color:var(--matt);min-height:21px;margin:4px 0 0 18px;flex:none}
+#punkte{flex:none;margin:8px 0 0 18px;height:128px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--flaeche2) transparent} #punkte>p{color:var(--matt)}
+#punkte table{border-collapse:collapse} #punkte th{font-weight:400;color:var(--matt);text-align:left;padding:0 12px 4px 0;font-size:12.5px} #punkte td{padding:2px 12px 2px 0} #punkte input[type=text]{width:78px;text-align:right}
+#punkte tr.gewaehlt input[type=text],#punkte tr.gewaehlt select{border-color:var(--licht)}
+input[type=text],select,textarea{background:var(--flaeche);border:1px solid var(--linie);border-radius:10px;padding:6px 10px} select{cursor:pointer} select option,select optgroup{background:var(--flaeche);color:var(--schrift)} select:hover,input[type=text]:hover{border-color:color-mix(in srgb,var(--licht) 50%,transparent)}
+input[type=checkbox]{accent-color:var(--licht);width:16px;height:16px;cursor:pointer}
+
+#pult{flex:none;display:grid;grid-template-columns:minmax(190px,1.1fr) 1fr 1fr 156px;gap:12px 34px;margin:14px 0 0 18px}
+#pult h2,#lade h2{font-size:14px;font-weight:600}
+.pad{position:relative;height:118px;margin-top:7px;border-radius:16px;cursor:crosshair;touch-action:none;overflow:hidden;background:radial-gradient(circle at var(--px,50%) var(--py,50%),color-mix(in srgb,var(--licht) 42%,transparent),transparent 62%),radial-gradient(circle,color-mix(in srgb,var(--licht) 30%,transparent) 1px,transparent 1.4px) 50% 50%/16px 16px,var(--flaeche)}
+.pad span{position:absolute;font-size:12px;color:var(--matt);pointer-events:none} .pad span:nth-child(1){top:5px;left:50%;transform:translateX(-50%)} .pad span:nth-child(2){bottom:5px;left:50%;transform:translateX(-50%)} .pad span:nth-child(3){left:10px;top:50%;transform:translateY(-50%)} .pad span:nth-child(4){right:10px;top:50%;transform:translateY(-50%)}
+.pad i{position:absolute;left:var(--px,50%);top:var(--py,50%);width:22px;height:22px;margin:-11px;border-radius:50%;background:var(--schrift);box-shadow:0 0 0 6px color-mix(in srgb,var(--licht) 35%,transparent),0 0 26px var(--licht)}
+.regler+.regler,.regler+.schalter{margin-top:9px} .regler label{display:flex;justify-content:space-between;gap:10px;font-weight:600} .regler output{font-weight:400;color:var(--matt)}
+input[type=range]{appearance:none;display:block;width:100%;height:26px;background:none;cursor:pointer;--a:0%;--b:0%}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--flaeche2) var(--a),var(--licht) var(--a) var(--b),var(--flaeche2) var(--b))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;margin-top:-6.5px;border-radius:50%;background:var(--schrift);box-shadow:0 1px 8px #0007;transition:box-shadow .15s} input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 6px color-mix(in srgb,var(--licht) 30%,transparent)}
+.schalter{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;text-align:left} .schalter b{font-weight:600}
+#original{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;height:118px;margin-top:27px;border-radius:16px;background:var(--flaeche);line-height:1.3;text-align:center;transition:background .12s,color .12s} #original:hover{background:var(--flaeche2)} #original .ico{width:26px;height:26px;color:var(--licht)}
+#original:active,#original.haelt{background:var(--schrift);color:var(--grund)} #original.haelt .klein,#original.haelt .ico{color:inherit}
+
+#schleier{position:fixed;inset:0;background:#0006;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5} .ladeAuf #schleier{opacity:1;pointer-events:auto}
+#lade{position:fixed;inset:0 0 0 auto;width:410px;max-width:92vw;padding:18px 26px 26px;background:color-mix(in srgb,var(--flaeche) 70%,var(--grund));overflow-y:auto;scrollbar-width:none;transform:translateX(100%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s;z-index:6;display:flex;flex-direction:column;gap:26px;box-shadow:-20px 0 60px #0006} .ladeAuf #lade{transform:none;visibility:visible}
+#lade>div:first-child{display:flex;align-items:center;justify-content:space-between} #lade>div:first-child b{font-size:20px;font-weight:600} #lade section{display:flex;flex-direction:column;gap:8px} #lade select{width:100%}
+#farben{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px} #farben button,#farben label{position:relative;width:34px;height:34px;border-radius:50%;cursor:pointer;background:var(--f);transition:transform .12s} #farben button:hover,#farben label:hover{transform:scale(1.08)} #farben [data-an="1"]{box-shadow:0 0 0 3px var(--flaeche),0 0 0 5px var(--schrift)} #farben label{background:conic-gradient(#ff7d73,#f0cf5a,#4fdc9c,#4fc9e8,#8f9bff,#ff8fc4,#ff7d73)} #farben input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.regel{display:grid;grid-template-columns:minmax(0,1fr) 150px 32px;align-items:center;gap:8px} .regel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .regel .rund{width:32px;height:32px}
+kbd{font:600 12px "Segoe UI",sans-serif;background:var(--flaeche2);padding:3px 7px;border-radius:6px;white-space:nowrap} .tasten{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;align-items:center;color:var(--matt)}
+
+#finden{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px;text-align:center;background:radial-gradient(70% 60% at 50% 45%,var(--hell),transparent 80%),var(--grund)}
+#finden h1{font:600 30px/1.25 "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-.01em} #finden>p{max-width:56ch;color:var(--matt);font-size:15px}
+#findenZu{position:absolute!important;right:20px;top:16px} .schritte{display:flex;gap:7px;margin-bottom:10px} .schritte i{width:26px;height:4px;border-radius:2px;background:var(--flaeche2)} .schritte i.da{background:var(--licht)}
+.paar{display:flex;gap:18px;margin:16px 0 10px} .paar button{position:relative;width:210px;height:170px;border-radius:22px;background:var(--flaeche);font:600 58px "Segoe UI Variable Display","Segoe UI",sans-serif;color:var(--matt);transition:background .2s,color .2s,box-shadow .2s} .paar button:hover{background:var(--flaeche2)}
+.paar button small{position:absolute;left:0;right:0;bottom:17px;font:13px "Segoe UI",sans-serif} .paar button[aria-pressed=true]{color:var(--schrift);background:var(--flaeche2);box-shadow:0 0 0 2px var(--licht),0 0 60px color-mix(in srgb,var(--licht) 35%,transparent)}
+.reihe{display:flex;gap:10px;align-items:center;justify-content:center} #findenBild{width:460px;max-width:80vw;height:130px;margin:8px 0} #findenBild path{fill:none;stroke:var(--licht);stroke-width:3} #findenBild line{stroke:var(--linie)}
+#finden>*{position:relative} #findenTon{position:absolute!important;left:0;bottom:0;width:100%;height:34%;z-index:-1;opacity:.8}
+#findenLeise{color:var(--warn);min-height:21px;font-size:14px}
+
+dialog{margin:auto;background:var(--flaeche);color:inherit;border:0;border-radius:20px;padding:26px;width:min(580px,90vw);box-shadow:0 30px 90px #000a} dialog::backdrop{background:#0008}
+dialog h2{font-size:20px;font-weight:600} dialog p{color:var(--matt);margin:6px 0 12px} dialog textarea{width:100%;height:180px;resize:vertical;font:13px/1.5 Consolas,monospace;user-select:text;background:var(--grund)} dialog .reihe{justify-content:flex-end;margin-top:14px}
+#hinweis{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--schrift);color:var(--grund);font-weight:600;padding:12px 20px;border-radius:14px;box-shadow:0 12px 40px #000a;max-width:80vw;z-index:9}
+@media (max-width:1080px){main{grid-template-columns:186px minmax(0,1fr)}#profile svg{display:none}#pult{gap:12px 22px;grid-template-columns:minmax(170px,1.1fr) 1fr 1fr 128px}#arbeit{padding-inline:14px 18px}#lautFeld input{width:80px}#baender b{font-size:12px}#baender small{font-size:11px}#profile button{height:37px}.regler output{white-space:nowrap}#pult h2,.regler label,.schalter b{font-size:13px}#finder .klein,#original .klein{display:none}#original{height:92px}#lautWert{display:none}#trennung{gap:14px}#trennung .wahl button{padding:6px 11px}#restFeld input{width:96px}#restFeld output{width:40px}}
+@media (max-height:760px){#punkte{height:76px}#profile button{height:36px}.titel{min-height:50px}#feld{min-height:170px}.pad{height:100px}#original{height:100px}#finder .klein{display:none}}
+@media (prefers-reduced-motion:reduce){*,body{transition:none!important}}
+</style>
+</head>
+<body data-geraet="kopfhoerer">
+<header>
+  <div id="geraete" role="tablist" aria-label="Tonausgang"></div>
+  <button class="knopf" id="hierher" hidden>Ton hierher holen</button><button class="text" id="vergessen" hidden></button>
+  <div class="rechts">
+    <label id="lautFeld" title="Windows-Lautstärke dieses Geräts"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9.5v5h3.2L11.5 18V6L7.2 9.5zM15 9.3a4 4 0 0 1 0 5.4M17.8 6.6a7.8 7.8 0 0 1 0 10.8"/></svg><input type="range" id="laut" min="0" max="100" step="1" aria-label="Windows-Lautstärke"><output id="lautWert"></output></label>
+    <button id="an" role="switch" aria-checked="true">Equalizer<span class="kipp"></span></button>
+    <button class="rund" id="mehr" aria-label="Einstellungen" title="Einstellungen"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+  </div>
+</header>
+<div id="streifen" role="status" hidden><p></p><button class="knopf voll"></button></div>
+<main>
+  <nav id="leiste"><div id="profile" role="group" aria-label="Profil"></div><button id="neu"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neues Profil</button>
+    <button id="finder"><b><svg class="ico" viewBox="0 0 24 24"><path d="M5 10v4M9 6v12M13 9v6M17 4v16M21 11v2"/></svg>Klang finden</b><span class="klein">Hör Paare im Vergleich, daraus entsteht dein Profil.</span></button></nav>
+  <section id="arbeit">
+    <div class="titel">
+      <div><input id="name" maxlength="40" aria-label="Name des Profils" spellcheck="false" readonly><p id="unter"></p></div>
+      <button class="text" id="uebertragen" hidden style="margin-right:10px"></button><button class="text" id="werk" hidden style="margin-right:10px">Zurücksetzen</button>
+      <button class="rund" id="loeschen" title="Profil löschen" aria-label="Profil löschen" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.8h4V7M7 7l.8 12.2h8.4L17 7"/></svg></button>
+      <button class="rund" id="zurueck" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"><svg class="ico" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button><button class="rund" id="vor" title="Wiederholen (Strg+Y)" aria-label="Wiederholen"><svg class="ico" viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
+      <span class="wahl" id="modus"><button data-wert="0">Einfach</button><button data-wert="1">Genau</button></span>
+    </div>
+    <div id="trennung"><span class="wahl" id="hoeren" role="group" aria-label="Was du hörst"><button data-wert="">Alles</button><button data-wert="stimme">Nur Stimme</button><button data-wert="musik">Nur Instrumente</button></span>
+      <label id="restFeld" hidden><span id="restName"></span><input type="range" id="rest" min="0" max="100" step="1"><output id="restWert"></output></label><p class="klein" id="trennText"></p></div>
+    <div id="feld"><canvas id="ton"></canvas><svg id="bild" aria-hidden="true"><defs><linearGradient id="verlauf" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="100"><stop offset="0" stop-opacity=".95"/><stop offset=".5" stop-opacity=".12"/><stop offset="1" stop-opacity=".95"/></linearGradient></defs><g id="gitter"></g><path id="flaeche"/><path id="ausgleich"/><path id="schein"/><path id="wirkt"/><path id="kurve"/></svg></div>
+    <div id="baender"></div>
+    <p id="erklaerung"></p>
+    <div id="punkte" hidden></div>
+    <div id="pult">
+      <div><h2>Klangfeld</h2><div class="pad" id="pad" role="slider" tabindex="0" aria-label="Klangfeld" aria-valuemin="-100" aria-valuemax="100"><span>Kräftig</span><span>Sanft</span><span>Warm</span><span>Klar</span><i></i></div></div>
+      <div><div class="regler"><label for="weite"><span>Bühne</span><output id="weiteWert"></output></label><input type="range" id="weite" min="-1" max="1" step="0.05"><p class="klein" id="weiteText"></p></div>
+        <div class="regler nurGenau"><label for="balance"><span>Balance</span><output id="balanceWert"></output></label><input type="range" id="balance" min="-100" max="100" step="2"></div></div>
+      <div><div class="regler"><label for="pegel"><span>Profil-Lautstärke</span><output id="pegelWert"></output></label><input type="range" id="pegel" min="-12" max="6" step="0.5"><p class="klein" id="pegelText"></p></div>
+        <button class="schalter nurGenau" id="folgt" role="switch"><span><b>Leise Musik voller</b><br><span class="klein" id="folgtText"></span></span><span class="kipp"></span></button></div>
+      <button id="original"><svg class="ico" viewBox="0 0 24 24"><path d="M12 4v16M5 8.5v7M19 8.5v7"/></svg><span><b>Vergleichen</b><br><span class="klein">Halten: ohne Equalizer</span></span></button>
+    </div>
+  </section>
+</main>
+<div id="schleier"></div>
+<aside id="lade" aria-label="Einstellungen">
+  <div><b>Einstellungen</b><button class="rund" id="ladeZu" aria-label="Schließen"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <section><h2 id="aussehenName"></h2><span class="wahl" id="artWahl" role="group" aria-label="Art des Geräts" style="align-self:flex-start;margin:0"><button data-wert="kopfhoerer">Kopfhörer</button><button data-wert="lautsprecher">Lautsprecher</button></span><div id="farben" role="group" aria-label="Farbe"></div></section>
+  <section id="modellFeld"><h2>Dein Kopfhörer-Modell</h2><input type="text" id="modell" list="modellListe" aria-label="Kopfhörer-Modell" placeholder="Marke oder Modell eintippen" spellcheck="false" autocomplete="off"><datalist id="modellListe"></datalist><p class="klein" id="modellText"></p></section>
+  <section><h2>Automatik</h2><p class="klein" id="regelText"></p><div id="regeln" style="display:grid;gap:6px"></div><select id="programmWahl" aria-label="Programm hinzufügen"></select></section>
+  <section><button class="schalter" id="tasten" role="switch"><span><b>Tastenkürzel</b><br><span class="klein">Gelten überall, auch im Spiel, für den Ausgang mit Ton.</span></span><span class="kipp"></span></button>
+    <div class="tasten"><span><kbd>Strg</kbd> <kbd>Alt</kbd> <kbd>Bild ↓</kbd></span><span>Nächstes Profil</span><span><kbd>Strg</kbd> <kbd>Alt</kbd> <kbd>Bild ↑</kbd></span><span>Voriges Profil</span><span><kbd>Strg</kbd> <kbd>Alt</kbd> <kbd>Ende</kbd></span><span>Equalizer an oder aus</span><span><kbd>Strg</kbd> <kbd>Alt</kbd> <kbd>Pos1</kbd></span><span>Alles, nur Stimme, nur Instrumente</span></div></section>
+  <section><button class="schalter" id="autostart" role="switch"><span><b>Mit Windows starten</b><br><span class="klein">Dann wirken Automatik und Tasten sofort nach dem Anmelden, und Treiberupdates werden sicher erkannt.</span></span><span class="kipp"></span></button></section>
+  <section><h2>Profil als Text</h2><p class="klein">Passt zu Equalizer APO, Peace und AutoEq. Klangfeld wandert als Filter mit, Bühne und Balance nicht.</p><div class="reihe" style="justify-content:flex-start"><button class="knopf" id="kopieren">Kopieren</button><button class="knopf" id="einfuegen">Einfügen</button></div></section>
+</aside>
+<div id="finden" role="dialog" aria-modal="true" aria-label="Klang finden" hidden></div>
+<dialog id="einfuegeDialog"><form method="dialog"><h2>Profil aus Text einfügen</h2><p>Füge die Zeilen mit „Filter“ hier ein.</p><textarea id="einfuegeText" spellcheck="false" aria-label="Filterzeilen"></textarea><div class="reihe"><button class="knopf" value="nein" formnovalidate>Abbrechen</button><button class="knopf voll" value="ja">Übernehmen</button></div></form></dialog>
+<div id="hinweis" role="alert" hidden></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), NS='http://www.w3.org/2000/svg';
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='text')e.textContent=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else if(n.startsWith('aria-'))e.setAttribute(n,v);else if(v===true)e.setAttribute(n,'');else if(v!==false&&v!=null)e.setAttribute(n,v)}e.append(...k);return e};
+const svg=(t,a)=>{const e=document.createElementNS(NS,t);for(const n in a)e.setAttribute(n,a[n]);return e};
+const bruecke=window.chrome&&chrome.webview, sende=o=>bruecke&&bruecke.postMessage(o);
+const BAND=[['Tiefbass','Das spürst du eher, als dass du es hörst: Grollen im Film, tiefe Synthesizer.'],['Bass','Bassdrum und Basslauf. Von hier kommt der Druck.'],['Oberbass','Macht den Bass rund. Zu viel davon dröhnt.'],['Wärme','Fülle von Stimmen und Gitarren. Zu viel klingt dumpf, zu wenig dünn.'],['Körper','Grundton vieler Instrumente. Etwas weniger räumt den Klang auf.'],['Mitten','Stimme und Melodie rücken nach vorn. Zu viel klingt nach Telefon.'],['Sprache','Hier entscheidet sich, ob du Worte verstehst. Auch Schritte in Spielen liegen hier.'],['Klarheit','Anschlag und Details. Zu viel wird auf Dauer anstrengend.'],['Höhen','Becken und S-Laute. Wenn es zischt, hier etwas herunterziehen.'],['Luft','Glanz und Offenheit ganz oben.']];
+const ART={PK:'Glocke',LS:'Alle Tiefen',HS:'Alle Höhen',HP:'Tiefen abschneiden',LP:'Höhen abschneiden',NO:'Ton entfernen'}, HATPEGEL={PK:1,LS:1,HS:1};
+const zahl=(v,n=1)=>(v<0?'−':'')+Math.abs(v).toFixed(n).replace('.',','), db=v=>(v>0?'+':'')+zahl(Math.abs(v)<.05?0:v)+' dB', hz=f=>f>=1000?(f/1000).toLocaleString('de-DE',{maximumFractionDigits:1})+' kHz':Math.round(f)+' Hz', lies=t=>parseFloat(String(t).replace('−','-').replace(/\s/g,'').replace(',','.'));
+// Bei Frequenzen ist „1.250“ ein Tausenderpunkt, „1,2 k“ meint Kilohertz
+const liesHz=t=>{t=String(t).trim();const k=/k/i.test(t);if(!k&&/^\d{1,2}\.\d{3}\b/.test(t))t=t.replace('.','');return lies(t)*(k?1000:1)};
+let Z=null, W=0, H=0, genau=false, wahl=-1, zieht=null, tonZiel=null, tonIst=null, fertigGesehen=false, wartend={};
+const LINKS=42, RECHTS=16, SPANNE=15, x=f=>LINKS+Math.log(f/20)/Math.log(1000)*(W-LINKS-RECHTS), y=d=>H/2-d*(H/2-8)/SPANNE, fVon=p=>20*Math.pow(1000,(p-LINKS)/(W-LINKS-RECHTS)), dVon=p=>(H/2-p)*SPANNE/(H/2-8), eng=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ruhig=matchMedia('(prefers-reduced-motion:reduce)');
+const ico=(d,k='ico')=>{const s=svg('svg',{viewBox:'0 0 24 24',class:k});s.append(svg('path',{d}));return s};
+const IKON={kopfhoerer:'M4.5 15v-3a7.5 7.5 0 0 1 15 0v3M4.5 14.5h2.2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H6a1.5 1.5 0 0 1-1.5-1.5zM19.5 14.5h-2.2a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h.7a1.5 1.5 0 0 0 1.5-1.5z',lautsprecher:'M8 3.5h8A1.5 1.5 0 0 1 17.500 5v14a1.500 1.500 0 0 1-1.500 1.500H8A1.500 1.500 0 0 1 6.500 19V5A1.500 1.500 0 0 1 8 3.500zM12 17.500a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 7.700v.01',weg:'M6 6l12 12M18 6 6 18'};
+
+// Beim Ziehen höchstens einmal je Bild senden, der letzte Wert kommt immer an
+function fluss(schl,o){if(wartend[schl]){wartend[schl]=o;return}wartend[schl]=o;requestAnimationFrame(()=>{const p=wartend[schl];wartend[schl]=null;sende(p)})}
+
+/* ---------- Messfeld ---------- */
+const spuren=BAND.map((b,i)=>{
+  const s=el('div',{class:'spur',role:'slider',tabindex:0,'aria-label':b[0],'aria-valuemin':-12,'aria-valuemax':12},el('div',{class:'saeule'}),el('div',{class:'kappe'}),el('div',{class:'wert'}));
+  const setze=(w,merken)=>{w=eng(Math.round(w*10)/10,-12,12);if(w===Z.profil.regler[i])return;if(merken)sende({a:'merken'});Z.profil.regler[i]=w;kappe(i,hoehe(i));fluss('r'+i,{a:'regler',i,w})};
+  s.addEventListener('pointerdown',e=>{if(e.button||!Z)return;s.setPointerCapture(e.pointerId);sende({a:'merken'});const r=$('#feld').getBoundingClientRect(),hier=e.clientY-r.top,k=y(hoehe(i));zieht={art:'r',i,versatz:Math.abs(hier-k)<16?hier-k:0};s.classList.add('zieht');if(!zieht.versatz&&Math.abs(hier-k)>=16)bewege(e)});
+  const bewege=e=>{const r=$('#feld').getBoundingClientRect();let v=dVon(e.clientY-r.top-zieht.versatz)-Z.freiBeiReglern[i];v=e.shiftKey?v:Math.round(v*2)/2;if(Math.abs(v)<.4&&!e.shiftKey)v=0;setze(v)};
+  s.addEventListener('pointermove',e=>{if(zieht&&zieht.art==='r'&&zieht.i===i)bewege(e)});
+  const los=()=>{if(zieht&&zieht.art==='r'&&zieht.i===i){zieht=null;s.classList.remove('zieht');zeigen()}};s.addEventListener('pointerup',los);s.addEventListener('pointercancel',los);
+  s.addEventListener('dblclick',()=>setze(0,true));
+  s.addEventListener('wheel',e=>{e.preventDefault();setze(Z.profil.regler[i]+(e.deltaY<0?.5:-.5),true)},{passive:false});
+  s.addEventListener('keydown',e=>{const d={ArrowUp:.5,ArrowDown:-.5,PageUp:3,PageDown:-3}[e.key];if(d){e.preventDefault();setze(Z.profil.regler[i]+d,true)}else if(e.key==='Delete'||e.key==='0'){setze(0,true)}else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();spuren[eng(i+(e.key==='ArrowRight'?1:-1),0,9)].focus()}});
+  s.addEventListener('pointerenter',()=>erklaere(i));s.addEventListener('focus',()=>erklaere(i));s.addEventListener('pointerleave',()=>{if(!zieht)erklaere(-1)});
+  $('#feld').append(s);return s});
+const schilder=BAND.map(b=>{const d=el('div',{},el('b',{text:b[0]}),el('small'));$('#baender').append(d);return d});
+const RUHE=['Zieh die Griffe nach oben für mehr, nach unten für weniger. Doppelklick stellt einen auf 0.','Doppelklick ins Feld setzt einen neuen Punkt. Zieh ihn herum, das Mausrad macht ihn breiter oder schmaler.'];
+function erklaere(i){$('#erklaerung').textContent=i<0?RUHE[genau?1:0]:BAND[i][0]+': '+BAND[i][1]}
+const hoehe=i=>Z.profil.regler[i]+Z.freiBeiReglern[i];
+function kappe(i,h){const s=spuren[i],w=Z.profil.regler[i],p=eng(y(h),10,H-10),n=y(0),[a,k,t]=s.children;k.style.top=p+'px';a.style.top=Math.min(p,n)+'px';a.style.height=Math.abs(p-n)+'px';t.style.top=(p<54?p+72:p)+'px';t.textContent=db(w);s.setAttribute('aria-valuenow',w);s.setAttribute('aria-valuetext',db(w))}
+function masse(){
+  const r=$('#feld').getBoundingClientRect();if(!r.width||!Z)return;W=r.width;H=r.height;const g=$('#gitter');g.replaceChildren();$('#bild').setAttribute('viewBox','0 0 '+W+' '+H);$('#verlauf').setAttribute('y2',H);
+  for(const d of [12,6,0,-6,-12]){g.append(svg('line',{x1:LINKS-6,x2:W-RECHTS+6,y1:y(d),y2:y(d),class:d?'gitter':'null'}));const t=svg('text',{x:LINKS-14,y:y(d)+4,'text-anchor':'end'});t.textContent=(d>0?'+':'')+zahl(d,0);g.append(t)}
+  const m=Z.mitte,breit=x(m[1])-x(m[0]);m.forEach((f,i)=>{g.append(svg('line',{x1:x(f),x2:x(f),y1:y(12.6),y2:y(-12.6),class:'bahn'}));spuren[i].style.left=(x(f)-breit/2)+'px';spuren[i].style.width=breit+'px';schilder[i].style.left=x(f)+'px';schilder[i].children[1].textContent=hz(f)});
+  const c=$('#ton'),p=devicePixelRatio;if(c.width!==Math.round(W*p)||c.height!==Math.round(H*p)){c.width=Math.round(W*p);c.height=Math.round(H*p)}c.getContext('2d').setTransform(p,0,0,p,0,0);
+}
+const strich=k=>k.map((v,i)=>(i?'L':'M')+x(20*Math.pow(1000,i/(k.length-1))).toFixed(1)+' '+eng(y(v),2,H-2).toFixed(1)).join('');
+// Wechselt das Profil, gleitet die Kurve hinüber, statt zu springen. Beim Ziehen folgt sie sofort
+let bild=null,lauf=0;
+function zeichne(b){const l=strich(b.k);$('#kurve').setAttribute('d',l);$('#schein').setAttribute('d',l);$('#flaeche').setAttribute('d',l+'L'+x(20000)+' '+y(0)+'L'+x(20)+' '+y(0)+'Z');b.h.forEach((h,i)=>kappe(i,h));bild=b}
+function malen(){
+  $('#wirkt').setAttribute('d',Z.wirkt?strich(Z.wirkt):'');$('#ausgleich').setAttribute('d',Z.ausgleich?strich(Z.ausgleich):'');const ziel={k:Z.kurve,h:BAND.map((_,i)=>hoehe(i))},nr=++lauf;
+  if(!bild||zieht||ruhig.matches||bild.k.every((v,i)=>Math.abs(v-ziel.k[i])<.05)){zeichne(ziel);return}const von=bild,t0=performance.now();
+  const schritt=t=>{if(nr!==lauf)return;const p=eng((t-t0)/260,0,1),q=1-Math.pow(1-p,3),m=(a,b)=>a.map((v,i)=>v+(b[i]-v)*q);zeichne(p<1?{k:m(von.k,ziel.k),h:m(von.h,ziel.h)}:ziel);if(p<1)requestAnimationFrame(schritt)};requestAnimationFrame(schritt);
+}
+let tonLaeuft=false;
+function tonMalen(){tonAuf($('#ton'),W,H,x);const f=$('#findenTon');if(f){const b=f.clientWidth,h=f.clientHeight,p=devicePixelRatio;if(f.width!==Math.round(b*p)){f.width=Math.round(b*p);f.height=Math.round(h*p);f.getContext('2d').setTransform(p,0,0,p,0,0)}tonAuf(f,b,h,q=>Math.log(q/20)/Math.log(1000)*b)}}
+function tonAuf(e,W,H,x){
+  const c=e.getContext('2d');c.clearRect(0,0,W,H);if(!tonIst||!W)return;const roh=tonIst,tonGlatt=roh.map((v,i)=>((roh[i-1]??v)+2*v+(roh[i+1]??v))/4),n=roh.length,licht=getComputedStyle(document.body).getPropertyValue('--licht'),pk=tonGlatt.map((v,i)=>[x(20*Math.pow(1000,(i+.5)/n)),H-eng((v+80)/64,0,1)*H*.82]);if(tonIst.every(v=>v<-79))return;
+  c.beginPath();c.moveTo(...pk[0]);for(let i=1;i<n-1;i++)c.quadraticCurveTo(pk[i][0],pk[i][1],(pk[i][0]+pk[i+1][0])/2,(pk[i][1]+pk[i+1][1])/2);c.lineTo(...pk[n-1]);const g=c.createLinearGradient(0,H*.15,0,H);g.addColorStop(0,licht);g.addColorStop(1,'transparent');c.strokeStyle=licht;c.globalAlpha=.4;c.lineWidth=1.2;c.stroke();c.lineTo(pk[n-1][0],H);c.lineTo(pk[0][0],H);c.closePath();c.globalAlpha=.3;c.fillStyle=g;c.fill();c.globalAlpha=1;
+}
+function tonSchritt(){let rest=0;tonIst=tonIst.map((v,i)=>{const d=tonZiel[i]-v;rest=Math.max(rest,Math.abs(d));return v+d*.38});tonMalen();if(rest>.25&&!document.hidden)requestAnimationFrame(tonSchritt);else tonLaeuft=false}
+function tonKommt(w){tonZiel=w;if(!tonIst||tonIst.length!==w.length)tonIst=w.slice();if(!tonLaeuft){tonLaeuft=true;requestAnimationFrame(tonSchritt)}}
+/* ---------- Freie Punkte ---------- */
+let knoten=[];
+function knotenZeigen(){
+  const f=genau?Z.profil.filter:[];while(knoten.length>f.length)knoten.pop().remove();
+  while(knoten.length<f.length){const i=knoten.length,k=el('div',{class:'knoten',role:'button',tabindex:0});knoten.push(k);$('#feld').append(k);
+    k.addEventListener('pointerdown',e=>{if(e.button)return;e.stopPropagation();k.setPointerCapture(e.pointerId);sende({a:'merken'});wahl=i;zieht={art:'k',i};zeigen()});
+    k.addEventListener('pointermove',e=>{if(!zieht||zieht.art!=='k'||zieht.i!==i)return;const r=$('#feld').getBoundingClientRect(),p=Z.profil.filter[i];p.f=Math.round(eng(fVon(e.clientX-r.left),20,20000));if(HATPEGEL[p.typ])p.g=Math.round(eng(dVon(e.clientY-r.top),-15,15)*10)/10;knotenSetzen(i);fluss('k'+i,{a:'filter',i,f:p.f,g:p.g})});
+    const los=()=>{if(zieht&&zieht.art==='k'){zieht=null;zeigen()}};k.addEventListener('pointerup',los);k.addEventListener('pointercancel',los);
+    k.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();const p=Z.profil.filter[i];p.q=eng(p.q*(e.deltaY<0?.87:1.15),.1,50);wahl=i;fluss('k'+i,{a:'filter',i,q:p.q})},{passive:false});
+    k.addEventListener('dblclick',e=>e.stopPropagation());
+    k.addEventListener('keydown',e=>{const p=Z.profil.filter[i],o={ArrowUp:{g:p.g+.5},ArrowDown:{g:p.g-.5},ArrowRight:{f:p.f*1.03+1},ArrowLeft:{f:p.f/1.03-1}}[e.key];if(o){e.preventDefault();sende({a:'merken'});sende({a:'filter',i,...o})}else if(e.key==='Delete'){sende({a:'filterWeg',i})}});
+  }
+  f.forEach((p,i)=>knotenSetzen(i));tabelle(f);
+}
+function knotenSetzen(i){const p=Z.profil.filter[i],k=knoten[i];if(!p||!k)return;k.style.left=x(p.f)+'px';k.style.top=eng(y(HATPEGEL[p.typ]?p.g:0),8,H-8)+'px';k.setAttribute('aria-pressed',i===wahl);k.setAttribute('aria-label',ART[p.typ]+' bei '+hz(p.f));k.classList.toggle('aus',!p.an)}
+let tabelleSig='';
+function tabelle(f){
+  const b=$('#punkte');b.hidden=!genau;if(!genau){tabelleSig='';return}
+  if(!f.length){if(tabelleSig!=='leer'){tabelleSig='leer';b.replaceChildren(el('p',{text:'Noch kein Punkt gesetzt. Hier stehen später die genauen Werte zum Eintippen.'}))}return}
+  const sig=f.length+'|'+f.map(p=>p.typ).join();
+  if(sig!==tabelleSig){tabelleSig=sig;const koerper=el('tbody');
+    f.forEach((p,i)=>{const feld=(name,titel)=>el('input',{type:'text',inputmode:'decimal','data-n':name,'aria-label':titel,onfocus:e=>{wahl=i;e.target.select();knoten.forEach((k,j)=>knotenSetzen(j));markiere()},onchange:e=>{const v=(name==='f'?liesHz:lies)(e.target.value);if(isNaN(v)){zeigen();return}sende({a:'merken'});sende({a:'filter',i,[name]:v});e.target.blur()},onkeydown:e=>{if(e.key==='Enter')e.target.blur()}});
+      const art=el('select',{'aria-label':'Art',onchange:e=>{sende({a:'merken'});sende({a:'filter',i,typ:e.target.value})}},...Object.entries(ART).map(([w,t])=>el('option',{value:w,text:t})));
+      koerper.append(el('tr',{},el('td',{},el('label',{class:'haken'},el('input',{type:'checkbox','data-n':'an','aria-label':'Punkt aktiv',onchange:e=>{sende({a:'merken'});sende({a:'filter',i,an:e.target.checked})}}))),el('td',{},art),el('td',{},feld('f','Frequenz in Hertz')),el('td',{},feld('g','Pegel in Dezibel')),el('td',{},feld('q','Güte')),el('td',{},el('button',{class:'wort',text:'Entfernen',onclick:()=>{wahl=-1;sende({a:'filterWeg',i})}}))))});
+    b.replaceChildren(el('table',{},el('thead',{},el('tr',{},...['','Art','Frequenz (Hz)','Pegel (dB)','Güte','' ].map((t,n)=>el('th',{text:t,title:n===4?'Kleine Zahl: breiter Bereich. Große Zahl: schmaler Bereich.':null})))),koerper))}
+  [...b.querySelectorAll('tbody tr')].forEach((z,i)=>{const p=f[i];z.querySelector('select').value=p.typ;for(const e of z.querySelectorAll('input')){const n=e.dataset.n;if(n==='an')e.checked=p.an;else if(document.activeElement!==e){e.value=n==='f'?Math.round(p.f):n==='g'?zahl(p.g):zahl(p.q,2);e.disabled=n==='g'&&!HATPEGEL[p.typ]}}});markiere();
+}
+function markiere(){[...document.querySelectorAll('#punkte tbody tr')].forEach((z,i)=>z.classList.toggle('gewaehlt',i===wahl))}
+$('#feld').addEventListener('dblclick',e=>{if(!genau||!Z)return;const r=$('#feld').getBoundingClientRect();wahl=Z.profil.filter.length;sende({a:'filterNeu',f:Math.round(eng(fVon(e.clientX-r.left),20,20000)),g:Math.round(eng(dVon(e.clientY-r.top),-12,12)*10)/10})});
+
+/* ---------- Oberfläche auffrischen ---------- */
+const druck=(e,v)=>e.setAttribute('aria-pressed',v), kipp=(e,v)=>e.setAttribute('aria-checked',v);let geraeteSig='',profilSig='',regelSig='';
+// Füllung der Schieberegler: ab dem Rand oder ab der Mitte
+function fuellung(r,mitte){const s=v=>(v-r.min)/(r.max-r.min)*100,a=s(mitte??+r.min),b=s(+r.value);r.style.setProperty('--a',Math.min(a,b)+'%');r.style.setProperty('--b',Math.max(a,b)+'%')}
+const setzeRegler=(id,w,mitte)=>{const r=$('#'+id);if(!(zieht&&zieht.art===id))r.value=w;fuellung(r,mitte)};
+function feldText(a,b){const s=(v,m,p)=>Math.abs(v)<.03?'':(Math.abs(v)<.35?'etwas ':Math.abs(v)>.75?'sehr ':'')+(v<0?m:p),t=[s(a,'wärmer','klarer'),s(b,'sanfter','kräftiger')].filter(Boolean).join(', ');return t||'neutral'}
+function padSetzen(){const p=$('#pad'),a=Z.profil.x,b=Z.profil.y;p.style.setProperty('--px',(50+a*42)+'%');p.style.setProperty('--py',(50-b*36)+'%');p.setAttribute('aria-valuenow',Math.round(a*100));p.setAttribute('aria-valuetext',feldText(a,b));p.title='Gerade: '+feldText(a,b)+'. Doppelklick stellt auf die Mitte.'}
+const TOENE=['grund','hell','flaeche','flaeche2','licht','licht2','matt'],FARBEN=[['','Ab Werk'],['#4fc9e8','Türkis'],['#8f9bff','Indigo'],['#b794ff','Violett'],['#ff8fc4','Rosa'],['#ff7d73','Rot'],['#ffa552','Orange'],['#f0cf5a','Gelb'],['#a5d65c','Limette'],['#b9bec8','Grau']];
+function aussehen(g){
+  $('#aussehenName').textContent=g.name;for(const b of $('#artWahl').children)druck(b,b.dataset.wert===g.art);const F0=$('#farben');
+  if(!F0.children.length){F0.append(...FARBEN.map(([w,n])=>el('button',{'data-wert':w,title:n,'aria-label':n,onclick:()=>sende({a:'farbe',wert:w})})),el('label',{title:'Eigene Farbe'},el('input',{type:'color','aria-label':'Eigene Farbe',onchange:e=>sende({a:'farbe',wert:e.target.value})})))}
+  let da=false;for(const b of F0.querySelectorAll('button')){const an=b.dataset.wert===g.farbe;da=da||an;b.dataset.an=an?'1':'';b.setAttribute('aria-pressed',an);b.style.setProperty('--f',b.dataset.wert||(g.art==='kopfhoerer'?'#6aaeff':'#4fdc9c'))}
+  const l=F0.querySelector('label');l.dataset.an=da?'':'1';if(g.farbe&&document.activeElement!==l.firstChild)l.firstChild.value=g.farbe;
+}
+function zeigen(){
+  if(!Z)return;const g=Z.geraet;if(!g){$('#arbeit').hidden=true;$('#streifen').hidden=false;$('#streifen p').textContent='Windows meldet gerade keinen Tonausgang.';$('#streifen button').hidden=true;return}
+  $('#arbeit').hidden=false;const p=Z.profil,d=Z.geraete.find(q=>q.id===Z.ansicht);document.body.dataset.geraet=g.art;TOENE.forEach((n,i)=>Z.farben?document.body.style.setProperty('--'+n,Z.farben[i]):document.body.style.removeProperty('--'+n));aussehen(g);document.body.classList.toggle('ausgeschaltet',!g.an);$('#arbeit').classList.toggle('genau',genau);
+  let s=JSON.stringify(Z.geraete.map(q=>[q.id,q.name,q.standard,q.da,q.farbe,q.id===Z.ansicht]));
+  if(s!==geraeteSig){geraeteSig=s;$('#geraete').replaceChildren(...Z.geraete.map(q=>el('button',{role:'tab','aria-selected':q.id===Z.ansicht,title:q.chip,onclick:()=>{wahl=-1;sende({a:'ansicht',id:q.id})}},ico(IKON[q.farbe]||IKON.lautsprecher),el('span',{},el('b',{text:q.name}),el('small',{text:q.standard?'Hier läuft der Ton':q.da?'Bereit':'Nicht verbunden'})))))}
+  $('#hierher').hidden=!d||d.standard||!d.da;const v=$('#vergessen');v.hidden=!d||d.da;if(v.dataset.id!==Z.ansicht){v.dataset.id=Z.ansicht;v.dataset.sicher='';v.textContent='Gerät entfernen'}kipp($('#an'),g.an);for(const b of $('#modus').children)druck(b,(b.dataset.wert==='1')===genau);
+  $('#lautFeld').hidden=g.windows<0;setzeRegler('laut',g.windows);$('#lautWert').textContent=g.windows+' %';
+  s=JSON.stringify(Z.profile.map(q=>[q.id,q.name,q.geaendert,q.id===p.id]));
+  if(s!==profilSig){const neu=profilSig!=='';profilSig=s;$('#profile').replaceChildren(...Z.profile.map(q=>{const i=svg('svg',{viewBox:'0 0 52 24'});i.append(svg('path',{}));return el('button',{'aria-pressed':q.id===p.id,title:q.geaendert?'Von dir angepasst':null,onclick:()=>{wahl=-1;sende({a:'profil',id:q.id})}},el('span',{text:q.name}),...(q.geaendert?[el('i')]:[]),i)}));if(neu){const a=$('#profile [aria-pressed=true]');a&&a.scrollIntoView({block:'nearest'})}}
+  $('#profile').querySelectorAll('path').forEach((e,i)=>e.setAttribute('d',Z.profile[i].bild.map((v,k)=>(k?'L':'M')+(1+k*50/24).toFixed(1)+' '+eng(12-v*.9,1.5,22.5).toFixed(1)).join('')));
+  const n=$('#name');if(document.activeElement!==n||n.readOnly)n.value=p.name;n.readOnly=!p.eigen;$('#werk').hidden=!p.geaendert;$('#loeschen').hidden=!p.eigen;$('#zurueck').hidden=!g.zurueck;$('#vor').hidden=!g.vor;
+  const da=[g.korrektur&&modelle[g.korrektur]?'Abgestimmt auf '+modelle[g.korrektur]:'',!genau&&p.folgt?'Folgt der Windows-Lautstärke':'',!genau&&g.balance?'Balance '+(g.balance<0?'links ':'rechts ')+Math.abs(g.balance)+' %':''].filter(Boolean).join(', ');$('#unter').textContent=g.gast?'Automatisch gewählt für '+g.gast:da?da:p.geaendert?'Von dir angepasst':p.eigen?'Dein eigenes Profil':'Werksprofil';
+  const anderes=Z.geraete.find(q=>q.id!==g.id),u=$('#uebertragen');u.hidden=!anderes||(!p.eigen&&!p.geaendert);if(anderes){u.textContent='Auch für '+anderes.name;u.dataset.ziel=anderes.id}
+  const tr=Z.trennung,geht=tr.da&&d&&d.verbunden||Z.engine.probe;for(const b of $('#hoeren').children){druck(b,b.dataset.wert===tr.art);b.disabled=!geht&&b.dataset.wert!==''}
+  $('#restFeld').hidden=!tr.art;$('#restName').textContent=tr.art==='stimme'?'Musik dahinter':'Stimme dahinter';setzeRegler('rest',tr.rest);$('#restWert').textContent=tr.rest<1?'aus':tr.rest>99?'normal':tr.rest+' %';
+  const tt=$('#trennText');tt.style.color=tr.fehler&&tr.art?'var(--warn)':'';tt.textContent=!tr.art?'Löst Stimmen live aus Musik, Filmen und Spielen heraus.':tr.fehler?'Klappt gerade nicht, du hörst alles. Zum Neuversuch noch einmal klicken.':d&&!d.standard?'Wirkt, sobald der Ton hier läuft.':!tr.bereit?'Startet gerade.':'Der Ton kommt '+(tr.verzug?zahl(tr.verzug/1000):'0,2')+' s nach dem Bild.';
+  masse();malen();knotenZeigen();tonMalen();padSetzen();
+  setzeRegler('pegel',p.pegel,0);$('#pegelWert').textContent=db(p.pegel);const t=$('#pegelText');t.style.color=p.pegel>0?'var(--warn)':'';
+  t.textContent=p.pegel>0?'Über 0 kann es an lauten Stellen verzerren.':Z.schutz>=.1?'Dazu automatisch '+zahl(Z.schutz)+' dB leiser, als Schutz vor Verzerrung.':'';
+  setzeRegler('balance',g.balance,0);$('#balanceWert').textContent=!g.balance?'Mitte':(g.balance<0?'links ':'rechts ')+Math.abs(g.balance)+' %';
+  const w=p.weite,kh=g.art==='kopfhoerer';setzeRegler('weite',w,0);$('#weiteWert').textContent=Math.abs(w)<.03?'Original':(w<0?(kh?'wie Boxen ':'enger '):'weiter ')+Math.round(Math.abs(w)*100)+' %';
+  $('#weiteText').textContent=Math.abs(w)<.03?(kh?'Links wie Boxen vor dir, rechts weiter Raum.':'Links enger, rechts breiter.'):w<0?(kh?'Jedes Ohr hört leise auch die andere Seite. In Spielen lieber Original.':'Links und rechts rücken zusammen.'):'Der Raum wird breiter, Stimmen bleiben in der Mitte.';
+  kipp($('#folgt'),p.folgt);$('#folgtText').textContent=!p.folgt?'Wirkt stärker, je leiser Windows steht.':p.laut<0?'Folgt der Windows-Lautstärke.':'Windows '+p.laut+' %, Wirkung '+Math.round(p.faktor*100)+' %.';
+  $('#modellFeld').hidden=!kh;if(document.activeElement!==$('#modell'))$('#modell').value=modelle[g.korrektur]||'';$('#modellText').textContent=g.korrektur?'Gleicht messbare Eigenheiten deines Modells aus, bei allen Profilen (gepunktete Linie).':'Gleicht messbare Eigenheiten aus. Nur wählen, wenn das Modell sicher stimmt. Leer heißt kein Ausgleich.';kipp($('#autostart'),Z.autostart);kipp($('#tasten'),Z.tasten);
+  s=JSON.stringify([g.id,g.regeln,Z.profile.map(q=>[q.id,q.name])]);if(s!==regelSig){regelSig=s;$('#regelText').textContent='Läuft eines dieser Programme im Vordergrund, wechselt '+g.name+' von selbst das Profil und danach zurück.';$('#regeln').replaceChildren(...g.regeln.map(r=>{const a=el('select',{'aria-label':'Profil für '+r.name,onchange:e=>sende({a:'regel',programm:r.programm,profil:e.target.value})},...Z.profile.map(q=>el('option',{value:q.id,text:q.name})));if(!Z.profile.some(q=>q.id===r.profil))a.prepend(el('option',{value:r.profil,text:'Profil fehlt',disabled:true}));a.value=r.profil;const weg=el('button',{class:'rund','aria-label':r.name+' entfernen',title:'Entfernen',onclick:()=>sende({a:'regelWeg',programm:r.programm})});weg.append(ico(IKON.weg));return el('div',{class:'regel'},el('span',{text:r.name,title:r.programm}),a,weg)}));programmListe()}
+  streifen(d);
+}
+function streifen(d){
+  const e=Z.engine,b=$('#streifen'),t=$('#streifen p'),k=$('#streifen button'),namen=Z.geraete.filter(q=>q.da).map(q=>'„'+q.name+'“').join(' und ');let text='',knopf='';
+  const liste='In der Geräteliste muss bei '+namen+' ein Häkchen stehen, dann auf OK klicken.';
+  if(e.probe)text='';
+  else if(e.schritt==='laeuft'){text='Einrichtung läuft. Bestätige zuerst die Windows-Nachfrage. '+liste+' Danach prüft ein zweites Fenster den Ton, schließ es und den Hinweis dahinter ebenfalls. Siehst du kein Fenster, schau unten in der Taskleiste.'+(e.nach?' Fragt Windows nach einem Neustart, speichere erst deine offenen Dateien.':'')}
+  else if(!e.da){text=(e.schritt&&e.schritt!=='fertig'?e.schritt+' ':'')+'Noch hörst du keine Änderung. Damit Klangpult den Ton formen kann, braucht Windows einmalig die freie Audio-Engine „Equalizer APO“. Sie liegt schon bereit.';knopf='Jetzt einrichten'}
+  else if(e.fehler)text='Klangpult kann die Einstellungen gerade nicht an die Audio-Engine übergeben und versucht es weiter. Bleibt das so, starte den PC neu.';
+  else if(d&&!d.da)text='';
+  else if(d&&!d.verbunden){text='„'+d.name+'“ ist noch nicht freigeschaltet. '+liste;knopf='Freischalten'}
+  else if(d&&d.uebergangen){text='Windows übergeht hier gerade jeden Equalizer, weil die Audioverbesserungen ausgeschaltet sind. Öffne die Geräteliste und klick auf OK, dann sind sie wieder an.';knopf='Beheben'}
+  else if(e.schritt==='fertig'&&!fertigGesehen){text='Eingerichtet. Hörst du beim Wechsel zwischen den Profilen noch keinen Unterschied, starte den PC einmal neu.';knopf='Verstanden'}
+  b.hidden=!text;t.textContent=text;k.hidden=!knopf;k.textContent=knopf;k.onclick=()=>{if(knopf==='Verstanden'){fertigGesehen=true;zeigen()}else sende({a:'einrichten'})};
+}
+let hinweisZeit;function hinweis(t){const h=$('#hinweis');h.textContent=t;h.hidden=false;clearTimeout(hinweisZeit);hinweisZeit=setTimeout(()=>h.hidden=true,5500)}
+
+/* ---------- Einstellungen ---------- */
+let modelle={},programme={offen:[],vorschlag:[]};
+function programmListe(){
+  const da=new Set((Z.geraet?Z.geraet.regeln:[]).map(r=>r.programm.toLowerCase())),gr=(t,l)=>{const f=l.filter(q=>!da.has(q.programm.toLowerCase()));return f.length?[el('optgroup',{label:t},...f.map(q=>el('option',{value:q.programm,text:q.name})))]:[]};
+  $('#programmWahl').replaceChildren(el('option',{value:'',text:'Programm hinzufügen'}),...gr('Gerade offen',programme.offen),...gr('Vorschläge',programme.vorschlag));
+}
+$('#programmWahl').onchange=e=>{const q=[...programme.offen,...programme.vorschlag].find(k=>k.programm===e.target.value);if(q)sende({a:'regelNeu',programm:q.programm,name:q.name,profil:/^(cs2|valorant|overwatch)/i.test(q.programm)&&Z.profile.some(k=>k.id==='spiele')?'spiele':Z.profil.id})};
+const lade=v=>{document.body.classList.toggle('ladeAuf',v);$('#lade').inert=!v;if(v){sende({a:'programme'});$('#ladeZu').focus({focusVisible:false})}else if($('#lade').contains(document.activeElement))$('#mehr').focus({focusVisible:false})};$('#lade').inert=true;
+$('#mehr').onclick=()=>lade(true);$('#ladeZu').onclick=$('#schleier').onclick=()=>lade(false);
+
+/* ---------- Klang finden: Paare vergleichen, daraus entsteht ein Profil ---------- */
+const FORM={bass:[1,1,.6,.15,0,0,0,0,0,0],koerper:[0,0,.2,1,.8,.2,0,0,0,0],stimme:[0,0,0,0,.1,.6,1,.6,.1,0],hoehen:[0,0,0,0,0,0,.1,.5,1,.6],luft:[0,0,0,0,0,0,0,0,.4,1]};
+const FRAGEN=[['bass','Achte auf Bassdrum und Basslauf.',()=>[0,5]],['bass','Noch einmal der Bass, jetzt feiner.',w=>[w-2,w+2]],['stimme','Achte auf den Gesang. Wo steht er dir besser?',()=>[-2,2.5]],['koerper','Achte auf die Fülle. Lieber rund oder aufgeräumt?',()=>[-2.5,1.5]],['hoehen','Achte auf Becken und S-Laute.',()=>[-3.5,1.5]],['hoehen','Noch einmal die Höhen, jetzt feiner.',w=>[w-1.5,w+1.5]],['luft','Achte auf Hall und Atmen ganz oben.',()=>[0,3.5]]];
+let F=null;const klangAus=w=>BAND.map((_,i)=>eng(Math.round(Object.keys(FORM).reduce((s,k)=>s+FORM[k][i]*w[k],0)*2)/2,-12,12));
+function findenAuf(){F={i:0,w:{bass:0,koerper:0,stimme:0,hoehen:0,luft:0}};frage();$('#finden').hidden=false;$('main').inert=$('header').inert=true}
+function findenZu(){if(!F)return;F=null;$('#finden').hidden=true;$('main').inert=$('header').inert=false;$('#finder').focus({focusVisible:false})}
+function hoere(n){F.jetzt=n;F.gehoert.add(n);sende({a:'probe',regler:klangAus({...F.w,[FRAGEN[F.i][0]]:F.paar[n]})});document.querySelectorAll('.paar button').forEach((b,i)=>{druck(b,i===n);b.lastChild.textContent=i===n?'Läuft gerade':'Anhören'});const k=$('#nimm');k.disabled=F.gehoert.size<2;k.textContent=F.gehoert.size<2?'Hör dir beide an':(n?'B':'A')+' klingt besser'}
+function weiter(w){F.w[FRAGEN[F.i][0]]=w;if(++F.i<FRAGEN.length)frage();else ergebnis()}
+const punkte=()=>el('div',{class:'schritte','aria-hidden':'true'},...FRAGEN.map((_,i)=>el('i',{class:i<F.i?'da':''}))), schliessen=()=>{const b=el('button',{class:'rund',id:'findenZu','aria-label':'Abbrechen',title:'Abbrechen',onclick:()=>{sende({a:'probeEnde'});findenZu()}});b.append(ico(IKON.weg));return b};
+function frage(){
+  const [k,text,paar]=FRAGEN[F.i];F.paar=paar(F.w[k]);if(Math.random()<.5)F.paar.reverse();F.gehoert=new Set();const seite=n=>el('button',{'aria-pressed':false,'aria-label':'Variante '+'AB'[n],onclick:()=>hoere(n)},'AB'[n],el('small',{text:'Anhören'}));
+  $('#finden').replaceChildren(schliessen(),punkte(),el('h1',{text:'Welche Variante gefällt dir besser?'}),el('p',{text:text}),el('div',{class:'paar'},seite(0),seite(1)),el('div',{class:'reihe'},el('button',{class:'knopf',text:'Kein Unterschied',onclick:()=>weiter(F.w[k])}),el('button',{class:'knopf voll',id:'nimm',onclick:()=>weiter(F.paar[F.jetzt])})),el('p',{id:'findenLeise'}),el('canvas',{id:'findenTon'}));hoere(0);leiseHinweis();
+}
+function leiseHinweis(){const e=$('#findenLeise');if(!e||!F)return;const d=Z&&Z.geraete.find(q=>q.id===Z.ansicht);e.textContent=d&&!d.standard?'Der Ton läuft gerade über ein anderes Gerät.':!tonZiel||tonZiel.every(v=>v<-75)?'Starte Musik, die du gut kennst. Gerade läuft kein Ton.':''}
+function ergebnis(){
+  const r=klangAus(F.w),b=svg('svg',{viewBox:'0 0 460 130',id:'findenBild'});b.append(svg('line',{x1:0,x2:460,y1:65,y2:65}),svg('path',{d:r.map((v,i)=>[20+i*46.6,65-v*5]).reduce((s,q,i,l)=>s+(i?'C'+(l[i-1][0]+23)+' '+l[i-1][1]+' '+(q[0]-23)+' '+q[1]+' '+q[0]+' '+q[1]:'M'+q[0]+' '+q[1]),'')}));sende({a:'probe',regler:r});
+  const name=el('input',{type:'text',maxlength:40,value:'Mein Klang','aria-label':'Name des Profils',style:'text-align:center;font-size:16px;padding:9px 14px'}),alt=el('button',{class:'knopf',text:'Halten: ohne Anpassung'});const h=v=>sende({a:'probe',regler:v?Array(10).fill(0):r});alt.addEventListener('pointerdown',e=>{alt.setPointerCapture(e.pointerId);h(true)});for(const n of ['pointerup','pointercancel'])alt.addEventListener(n,()=>h(false));
+  $('#finden').replaceChildren(schliessen(),punkte(),el('h1',{text:'Das ist dein Klang'}),el('p',{text:r.every(v=>!v)?'Du magst es unverändert. Auch das ist ein Ergebnis.':'So klingt, was du ausgewählt hast. Feiner einstellen kannst du es danach jederzeit.'}),b,name,el('div',{class:'reihe',style:'margin-top:12px'},alt,el('button',{class:'knopf voll',text:'Speichern',onclick:()=>{sende({a:'probeFertig',regler:r,name:name.value});findenZu()}})));
+}
+$('#finder').onclick=findenAuf;
+
+/* ---------- Bedienung ---------- */
+$('#an').onclick=()=>sende({a:'an',wert:!Z.geraet.an});
+$('#hoeren').onclick=e=>{const w=e.target.dataset.wert;if(w!==undefined)sende({a:'trennung',wert:w})};
+$('#modus').onclick=e=>{const w=e.target.dataset.wert;if(w){genau=w==='1';wahl=-1;erklaere(-1);zeigen()}};
+$('#vergessen').onclick=e=>{const b=e.target;if(b.dataset.sicher)sende({a:'vergessen'});else{b.dataset.sicher='1';b.textContent='Wirklich entfernen? Eigene Profile gehen verloren.'}};
+$('#hierher').onclick=()=>sende({a:'ausgabe',id:Z.ansicht});
+let benennen=-1e9;$('#neu').onclick=()=>{benennen=performance.now();sende({a:'neu',name:'Mein Klang'})};
+$('#name').addEventListener('change',e=>sende({a:'umbenennen',name:e.target.value}));$('#name').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();if(e.key==='Escape'){e.target.value=Z.profil.name;e.target.blur()}});
+for(const a of ['werk','loeschen','zurueck','vor','kopieren'])$('#'+a).onclick=()=>sende({a});$('#uebertragen').onclick=e=>sende({a:'uebertragen',ziel:e.target.dataset.ziel});
+for(const [id,mitte,fang] of [['pegel',0,0],['balance',0,5],['weite',0,.08],['laut',null,0],['rest',null,2]]){const r=$('#'+id),a=id==='laut'?'lautstaerke':id,merken=()=>{if(id!=='laut')sende({a:'merken'})};r.addEventListener('pointerdown',()=>{zieht={art:id};merken()});for(const n of ['pointerup','pointercancel'])r.addEventListener(n,()=>{if(zieht&&zieht.art===id){zieht=null;zeigen()}});r.addEventListener('input',()=>{if(!zieht)merken();let w=+r.value;if(Math.abs(w)<fang)w=0;fuellung(r,mitte??undefined);fluss(id,{a,w})});if(mitte!==null)r.addEventListener('dblclick',()=>sende({a,w:0}))}
+const pad=$('#pad'),padZu=(a,b)=>{const k=v=>Math.abs(v)<.06?0:Math.round(eng(v,-1,1)*100)/100;Z.profil.x=k(a);Z.profil.y=k(b);padSetzen();fluss('feld',{a:'feld',x:Z.profil.x,y:Z.profil.y})},padWo=e=>{const r=pad.getBoundingClientRect();padZu(((e.clientX-r.left)/r.width-.5)/.42,(.5-(e.clientY-r.top)/r.height)/.36)};
+pad.addEventListener('pointerdown',e=>{if(e.button||!Z)return;pad.setPointerCapture(e.pointerId);sende({a:'merken'});zieht={art:'f'};padWo(e)});pad.addEventListener('pointermove',e=>{if(zieht&&zieht.art==='f')padWo(e)});for(const n of ['pointerup','pointercancel'])pad.addEventListener(n,()=>{if(zieht&&zieht.art==='f'){zieht=null;zeigen()}});
+pad.addEventListener('dblclick',()=>padZu(0,0));pad.addEventListener('keydown',e=>{const d={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(d){e.preventDefault();sende({a:'merken'});padZu(Z.profil.x+d[0],Z.profil.y+d[1])}});
+$('#folgt').onclick=()=>sende({a:'folgt',wert:!Z.profil.folgt});$('#tasten').onclick=()=>sende({a:'tasten',wert:!Z.tasten});$('#autostart').onclick=()=>sende({a:'autostart',wert:!Z.autostart});$('#modell').onchange=e=>{const t=e.target.value.trim().toLowerCase(),id=t?Object.keys(modelle).find(k=>modelle[k].toLowerCase()===t):'';if(id==null){hinweis('Dieses Modell steht nicht in der Liste. Bitte einen Vorschlag anklicken.');e.target.value=modelle[Z.geraet.korrektur]||'';return}sende({a:'korrektur',id});e.target.blur()};$('#modell').onblur=()=>{if(Z&&Z.geraet)setTimeout(()=>{if(document.activeElement!==$('#modell'))$('#modell').value=modelle[Z.geraet.korrektur]||''},400)};for(const b of $('#artWahl').children)b.onclick=()=>sende({a:'art',wert:b.dataset.wert});
+const orig=$('#original');let haelt=false;const halte=v=>{if(v===haelt)return;haelt=v;orig.classList.toggle('haelt',v);sende({a:'vergleich',wert:v})};
+orig.addEventListener('pointerdown',e=>{orig.setPointerCapture(e.pointerId);halte(true)});for(const n of ['pointerup','pointercancel','blur'])orig.addEventListener(n,()=>halte(false));orig.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();halte(true)}});orig.addEventListener('keyup',()=>halte(false));addEventListener('blur',()=>halte(false));
+$('#einfuegen').onclick=()=>{$('#einfuegeText').value='';$('#einfuegeDialog').showModal()};$('#einfuegeDialog').addEventListener('close',e=>{if(e.target.returnValue==='ja'&&$('#einfuegeText').value.trim())sende({a:'einfuegen',text:$('#einfuegeText').value});e.target.returnValue=''});
+addEventListener('keydown',e=>{
+  if(F){const n={a:0,b:1}[e.key.toLowerCase()];if(document.activeElement.type==='text'){if(e.key==='Escape')document.activeElement.blur();return}if(e.key==='Escape')$('#findenZu').click();else if(n!=null&&F.i<FRAGEN.length)hoere(n);return}if(e.key==='Escape'&&document.body.classList.contains('ladeAuf')&&!$('#einfuegeDialog').open){lade(false);return}
+  const f=document.activeElement,k=e.key.toLowerCase();if(!e.ctrlKey||(k!=='z'&&k!=='y')||f.tagName==='TEXTAREA'||(f.tagName==='INPUT'&&f.type==='text'&&!f.readOnly))return;e.preventDefault();sende({a:k==='y'||e.shiftKey?'vor':'zurueck'})});
+new ResizeObserver(()=>{if(Z&&Z.geraet){lauf++;bild=null;masse();malen();knotenZeigen();tonMalen()}}).observe($('#feld'));
+
+function empfang(m){
+  if(m.art==='ton'){tonKommt(m.w);if(F)leiseHinweis();return}
+  if(m.art==='hinweis'){hinweis(m.text);return}
+  if(m.art==='programme'){programme=m;if(Z)programmListe();return}
+  if(m.art==='modelle'){modelle=Object.fromEntries(m.modelle.map(k=>[k.id,k.name]));$('#modellListe').replaceChildren(...m.modelle.map(k=>el('option',{value:k.name})));if(Z&&Z.geraet)zeigen();return}
+  if(zieht&&Z&&Z.profil&&m.profil&&m.profil.id===Z.profil.id){if(zieht.art==='r')m.profil.regler[zieht.i]=Z.profil.regler[zieht.i];if(zieht.art==='f'){m.profil.x=Z.profil.x;m.profil.y=Z.profil.y}if(zieht.art==='k'&&m.profil.filter[zieht.i])Object.assign(m.profil.filter[zieht.i],{f:Z.profil.filter[zieht.i].f,g:Z.profil.filter[zieht.i].g})}
+  Z=m;zeigen();if(F){if(Z.probe)F.laeuft=true;else if(F.laeuft)findenZu()}if(performance.now()-benennen<1500&&Z.profil&&Z.profil.name.startsWith('Mein Klang')){benennen=-1e9;const n=$('#name');n.focus();n.select()}
+}
+erklaere(-1);if(bruecke){bruecke.addEventListener('message',e=>empfang(e.data));sende({a:'bereit'})}
+</script>
+</body>
+</html>
